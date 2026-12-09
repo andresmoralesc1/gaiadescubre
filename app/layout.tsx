@@ -1,5 +1,13 @@
 import type { Metadata } from "next";
-import { Inter, Playfair_Display, Caveat_Brush, Geist, Instrument_Serif } from "next/font/google";
+import {
+  Inter,
+  Playfair_Display,
+  Caveat_Brush,
+  Geist,
+  Instrument_Serif,
+  Archivo,
+  Figtree,
+} from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 
@@ -12,6 +20,18 @@ const instrumentSerif = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   variable: "--font-instrument-serif",
+  display: "swap",
+});
+const archivo = Archivo({
+  subsets: ["latin"],
+  weight: ["700", "800"],
+  variable: "--font-archivo",
+  display: "swap",
+});
+const figtree = Figtree({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-figtree",
   display: "swap",
 });
 
@@ -29,7 +49,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         playfair.variable,
         caveatBrush.variable,
         geist.variable,
-        instrumentSerif.variable
+        instrumentSerif.variable,
+        archivo.variable,
+        figtree.variable
       )}
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">

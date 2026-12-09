@@ -135,7 +135,9 @@ export function TenantSiteHeader({
   currentPath?: string;
 }) {
   const waUrl = whatsappLinkFor(meta, { greeting: true });
-  const igHandle = extractInstagramHandle(meta.briefAnswers?.redes?.instagram);
+  const igHandle = extractInstagramHandle(
+    meta.briefAnswers?.redes?.instagram ?? meta.briefAnswers?.instagram
+  );
   const igUrl = igHandle ? `https://instagram.com/${igHandle}` : null;
   const effectiveNav = nav && nav.length > 0 ? nav : getDefaultTenantNav(meta);
   const homeHref = getTenantBasePath(meta) || "/";
@@ -441,18 +443,168 @@ export function FloatingWhatsAppCTA({ meta }: { meta: TenantMeta }) {
 /**
  * Multi-column localized artisanal footer for every brand storefront.
  */
-export function TenantSiteFooter({ meta }: { meta: TenantMeta }) {
+export function TenantSiteFooter({
+  meta,
+  nav: customNav,
+}: {
+  meta: TenantMeta;
+  nav?: NavItem[];
+}) {
   const waUrl = whatsappLinkFor(meta, { greeting: true });
-  const igHandle = extractInstagramHandle(meta.briefAnswers?.redes?.instagram);
+  const igHandle = extractInstagramHandle(
+    meta.briefAnswers?.redes?.instagram ?? meta.briefAnswers?.instagram
+  );
   const igUrl = igHandle ? `https://instagram.com/${igHandle}` : null;
-  const tiktokHandle = extractTiktokHandle(meta.briefAnswers?.redes?.tiktok);
+  const tiktokHandle = extractTiktokHandle(
+    meta.briefAnswers?.redes?.tiktok ?? meta.briefAnswers?.tiktok
+  );
   const tiktokUrl = tiktokHandle ? `https://tiktok.com/@${tiktokHandle}` : null;
-  const base = getTenantBasePath(meta);
-  const nav = getDefaultTenantNav(meta);
+  const isGaia = meta.subdomain?.toLowerCase() === "gaiadescubre";
+  const nav =
+    customNav && customNav.length > 0
+      ? customNav
+      : isGaia
+      ? [
+          { label: "Inicio", href: "#top" },
+          { label: "Creaciones", href: "#catalogo" },
+          { label: "Guía de espacios", href: "#espacios" },
+          { label: "El Taller", href: "#taller" },
+          { label: "Pedidos a medida", href: "#medidas" },
+        ]
+      : getDefaultTenantNav(meta);
   const creador = (meta.briefAnswers?.creador as string) || null;
   const metodosPago = Array.isArray(meta.briefAnswers?.metodosPago) && meta.briefAnswers.metodosPago.length > 0
     ? (meta.briefAnswers.metodosPago as string[]).slice(0, 4).join(", ")
     : "Nequi, Daviplata, Bancolombia o efectivo en bazares";
+
+  if (isGaia) {
+    return (
+      <footer
+        className="border-t border-white/12 bg-[#132019] text-[#d6dfd6] pt-14 pb-12"
+        style={{ fontFamily: "var(--font-figtree), 'Figtree', var(--font-sans), sans-serif" }}
+      >
+        <div className="container max-w-6xl px-5 sm:px-8">
+          <div className="grid gap-10 pb-10 border-b border-white/12 md:grid-cols-12">
+            {/* Col 1: Brand summary & verified direct contacts */}
+            <div className="md:col-span-5 space-y-4">
+              <div className="flex items-center gap-3.5">
+                <TenantAvatar
+                  meta={meta}
+                  size="md"
+                  className="ring-1 ring-[#a3d49c]/40 shrink-0"
+                />
+                <div>
+                  <h3
+                    className="text-lg font-extrabold tracking-[-0.02em] text-[#f8f6f1] leading-tight"
+                    style={{ fontFamily: "var(--font-archivo), 'Archivo', sans-serif" }}
+                  >
+                    {meta.title}
+                  </h3>
+                  <p className="text-xs text-[#b7c7b7] mt-0.5 flex items-center gap-1.5">
+                    <MapPin className="h-3.5 w-3.5 text-[#f4c430] shrink-0" />
+                    <span>{meta.ciudad || "Santiago de Cali"}, Valle del Cauca</span>
+                  </p>
+                </div>
+              </div>
+
+              <p className="text-sm text-[#c7d4c7] leading-relaxed max-w-sm">
+                {meta.description}. Hecho a mano con algodón recuperado y acabados de larga duración.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1 pt-1 text-xs">
+                {waUrl && (
+                  <a
+                    href={waUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-semibold text-[#a3d49c] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4c430] rounded"
+                  >
+                    <MessageCircle className="h-3.5 w-3.5" />
+                    <span>WhatsApp directo</span>
+                  </a>
+                )}
+                {igUrl && (
+                  <a
+                    href={igUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-semibold text-[#f8f6f1] hover:text-[#f4c430] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4c430] rounded"
+                  >
+                    <Instagram className="h-3.5 w-3.5 text-[#f4c430]" />
+                    <span>@{igHandle}</span>
+                  </a>
+                )}
+                {meta.email && !meta.email.endsWith(".test") && (
+                  <a
+                    href={`mailto:${meta.email}`}
+                    className="inline-flex items-center gap-1.5 min-h-[44px] py-2 font-medium text-[#d6dfd6] hover:text-white transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4c430] rounded"
+                  >
+                    <Mail className="h-3.5 w-3.5 text-[#a3d49c]" />
+                    <span>{meta.email}</span>
+                  </a>
+                )}
+              </div>
+            </div>
+
+            {/* Col 2: Working in-page section links */}
+            <div className="md:col-span-3">
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[#a3d49c] mb-3">
+                Explorar la página
+              </h4>
+              <ul className="space-y-0.5 text-sm">
+                {nav.map((item) => (
+                  <li key={item.href}>
+                    <a
+                      href={item.href}
+                      className="inline-flex items-center min-h-[40px] text-[#d6dfd6] hover:text-white hover:underline underline-offset-4 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4c430] rounded"
+                    >
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            {/* Col 3: Cali logistics & platform alliance */}
+            <div className="md:col-span-4 space-y-3 text-sm text-[#c7d4c7] leading-relaxed">
+              <h4 className="text-xs font-bold uppercase tracking-[0.16em] text-[#a3d49c]">
+                Entregas y Pagos en Cali
+              </h4>
+              <p>
+                Domicilios express el mismo día en Santiago de Cali y despachos asegurados a toda Colombia vía Inter Rapidísimo y Servientrega.
+              </p>
+              <p className="text-[#f8f6f1] font-medium">
+                Pagos directos al taller sin intermediarios: {metodosPago}.
+              </p>
+              <div className="pt-3 border-t border-white/12 flex items-center justify-between gap-2">
+                <span className="text-xs text-[#b7c7b7]">Vitrina certificada:</span>
+                <a
+                  href="https://gatocolectivo.com"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-[#f4c430] hover:underline underline-offset-4 text-xs inline-flex items-center min-h-[40px] px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f4c430] rounded"
+                >
+                  El Gato Colectivo · Cali
+                </a>
+              </div>
+            </div>
+          </div>
+
+          {/* Bottom bar */}
+          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#b7c7b7]">
+            <p>
+              © {new Date().getFullYear()} {meta.title} · Santiago de Cali, Colombia.
+            </p>
+            <div className="flex items-center gap-1.5 text-[#d6dfd6]">
+              <span>Hecho a mano con</span>
+              <Heart className="h-3.5 w-3.5 text-[#d24b3e] fill-[#d24b3e] inline" aria-hidden />
+              <span>en el Valle del Cauca</span>
+            </div>
+          </div>
+        </div>
+      </footer>
+    );
+  }
 
   return (
     <footer className="border-t border-stone-200/80 bg-stone-950 text-stone-300 pt-12 pb-[max(5.5rem,calc(env(safe-area-inset-bottom)+4.5rem))] sm:pb-12 transition-colors">
@@ -469,12 +621,12 @@ export function TenantSiteFooter({ meta }: { meta: TenantMeta }) {
                 <p className="text-xs text-stone-400 mt-0.5 flex items-center gap-1">
                   <MapPin className="h-3 w-3 text-amber-500 shrink-0" />
                   <span>{meta.ciudad || "Santiago de Cali"}, Valle del Cauca</span>
-                  {creador && <span className="text-stone-500">· Taller de {creador}</span>}
+                  {creador && <span className="text-stone-400">· Taller de {creador}</span>}
                 </p>
               </div>
             </div>
 
-            <p className="text-xs text-stone-400 leading-relaxed max-w-sm">
+            <p className="text-xs text-stone-300 leading-relaxed max-w-sm">
               {meta.description}
             </p>
 
@@ -525,7 +677,7 @@ export function TenantSiteFooter({ meta }: { meta: TenantMeta }) {
 
           {/* Col 2: Navigation across multi-pages */}
           <div className="md:col-span-3">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500 mb-3">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-400 mb-3">
               Navegación del Taller
             </h4>
             <ul className="space-y-0.5 text-sm">
@@ -543,14 +695,14 @@ export function TenantSiteFooter({ meta }: { meta: TenantMeta }) {
           </div>
 
           {/* Col 3: Cali logistics & platform alliance */}
-          <div className="md:col-span-4 space-y-3 text-xs text-stone-400 leading-relaxed">
-            <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-500">
+          <div className="md:col-span-4 space-y-3 text-xs text-stone-300 leading-relaxed">
+            <h4 className="text-[11px] font-bold uppercase tracking-[0.18em] text-stone-400">
               Entregas y Pagos en Cali
             </h4>
             <p>
               Domicilios express el mismo día en Santiago de Cali y despachos asegurados a toda Colombia vía Inter Rapidísimo y Servientrega.
             </p>
-            <p className="text-stone-300 font-medium">
+            <p className="text-stone-200 font-medium">
               Pagos directos al creador sin intermediarios: {metodosPago}.
             </p>
             <div className="pt-2 border-t border-stone-800/80 flex items-center justify-between">
@@ -568,11 +720,11 @@ export function TenantSiteFooter({ meta }: { meta: TenantMeta }) {
         </div>
 
         {/* Bottom bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-500">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-stone-400">
           <p>
             © {new Date().getFullYear()} {meta.title} · Santiago de Cali, Colombia.
           </p>
-          <div className="flex items-center gap-1.5 text-stone-400 text-[11px]">
+          <div className="flex items-center gap-1.5 text-stone-300 text-[11px]">
             <span>Hecho a mano con</span>
             <Heart className="h-3 w-3 text-amber-500 fill-amber-500 inline" />
             <span>en el Valle del Cauca</span>
@@ -618,6 +770,7 @@ export function HeroWhatsAppCTA({
 export function TenantShell({
   meta,
   nav,
+  footerNav,
   currentPath = "/",
   hideFloatingWhatsApp = false,
   hideHeader = false,
@@ -626,6 +779,7 @@ export function TenantShell({
 }: {
   meta: TenantMeta;
   nav?: NavItem[];
+  footerNav?: NavItem[];
   currentPath?: string;
   hideFloatingWhatsApp?: boolean;
   hideHeader?: boolean;
@@ -646,7 +800,7 @@ export function TenantShell({
       <main id="main" tabIndex={-1} className="flex-1">
         {children}
       </main>
-      {!hideFooter && <TenantSiteFooter meta={meta} />}
+      {!hideFooter && <TenantSiteFooter meta={meta} nav={footerNav} />}
       {!hideFloatingWhatsApp && !isAfroBella && <FloatingWhatsAppCTA meta={meta} />}
     </div>
   );
