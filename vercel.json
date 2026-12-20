@@ -1,0 +1,16 @@
+{
+  "rewrites": [
+    {
+      "source": "/catalogo",
+      "destination": "https://gatocolectivo.com/gaiadescubre/catalogo"
+    },
+    {
+      "source": "/historia",
+      "destination": "https://gatocolectivo.com/gaiadescubre/historia"
+    },
+    {
+      "source": "/contacto",
+      "destination": "https://gatocolectivo.com/gaiadescubre/contacto"
+    }
+  ]
+}
